@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useSchool } from "@/components/SchoolProvider";
 import type { ReactNode } from "react";
-import { optiImage } from "@/lib/opti-assets";
+import optiLogo from "@/assets/opti/opti-26-hibou-vue-trois-quarts-hd-sans-fond.png.asset.json";
 
 const tabs = [
   { to: "/", label: "Tableau de bord", icon: "◧" },
@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen bg-background">
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar p-5 md:flex">
         <div className="mb-10 flex items-center gap-2.5">
-          <img src={optiImage("welcome", true).url} alt="Opti" className="size-11 object-contain" />
+          <img src={optiLogo.url} alt="Opti" width={44} height={44} className="size-11 shrink-0 object-contain" />
           <span className="font-display text-xl font-bold tracking-tight">OptiHora</span>
         </div>
         <nav className="flex flex-col gap-1">
