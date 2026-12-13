@@ -25,3 +25,4 @@
 - Preload Opti’s next pose before crossfading, and sequence flight into the supplied landing animation; animate only the mascot, not its controls, to keep interactions stable.
 - Rebuild Opti's transparent WebP animations from the original GIF poses with RIFE neural interpolation (ONNX, ~60 fps, interpolated loop closure) and difference matting over white/black for alpha; optical flow ghosted limbs between distant poses. Never interpolate derivatives. Retain originals, older derivatives and reduced-motion stills.
 - Opti advice runs through an authenticated server function using the AI Gateway SDK; it can suggest existing pages but cannot mutate school data. Report saved activity only after the school upsert succeeds.
+- Keep appearance validation and theme tokens in `src/lib/appearance.ts`; persist appearance separately in `profiles.data` via SchoolProvider, applying root variables only while signed in so portals match and sign-out restores the default theme.

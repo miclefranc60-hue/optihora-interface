@@ -1,0 +1,3 @@
+CREATE POLICY "School accounts read own logos" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'school-logos' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY "School accounts upload own logos" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'school-logos' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+CREATE POLICY "School accounts delete own logos" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'school-logos' AND (storage.foldername(name))[1] = (select auth.uid())::text);

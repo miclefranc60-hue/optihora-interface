@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useSchool } from "@/components/SchoolProvider";
 import type { ReactNode } from "react";
-import optiLogo from "@/assets/opti/opti-26-hibou-vue-trois-quarts-hd-sans-fond.png.asset.json";
+import { logoChoices } from "@/lib/appearance";
 
 const tabs = [
   { to: "/", label: "Tableau de bord", icon: "◧" },
@@ -14,12 +14,13 @@ const tabs = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { establishment, saveError } = useSchool();
+  const { establishment, saveError, appearance } = useSchool();
+  const optiLogo = logoChoices.find((choice) => choice.id === appearance.logo) ?? logoChoices[0];
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar p-5 md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar p-5 text-sidebar-foreground md:flex">
         <div className="mb-10 flex items-center gap-2.5">
           <img src={optiLogo.url} alt="Opti" width={44} height={44} className="size-11 shrink-0 object-contain" />
           <span className="font-display text-xl font-bold tracking-tight">OptiHora</span>
@@ -30,18 +31,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={t.to}
               to={t.to}
               activeOptions={{ exact: true }}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-sidebar-accent"
               activeProps={{ className: "bg-sidebar-accent !text-sidebar-primary" }}
             >
-              <span className="text-base">{t.icon}</span>
+              <span className="text-base text-menu-icon">{t.icon}</span>
               {t.label}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto space-y-3 rounded-xl bg-sidebar-accent p-4 text-xs text-muted-foreground">
-          <div><p className="font-semibold text-foreground">{establishment.name || "Mon établissement"}</p><p>{[establishment.type, establishment.city].filter(Boolean).join(" · ")}</p></div>
+        <div className="mt-auto space-y-3 rounded-xl bg-sidebar-accent p-4 text-xs text-sidebar-accent-foreground">
+          <div><p className="font-semibold">{establishment.name || "Mon établissement"}</p><p>{[establishment.type, establishment.city].filter(Boolean).join(" · ")}</p></div>
           {saveError && <p role="alert" className="text-destructive">Sauvegarde impossible pour le moment.</p>}
-          <button type="button" onClick={signOut} className="font-medium text-foreground underline-offset-4 hover:underline">Se déconnecter</button>
+          <button type="button" onClick={signOut} className="font-medium underline-offset-4 hover:underline">Se déconnecter</button>
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">

@@ -7,6 +7,7 @@ import { createSubject, findSubject } from "@/lib/subjects";
 import { generateTimetable } from "@/lib/generator";
 import { emptyTimetable, updateScheduleLesson, type Schedule } from "@/lib/timetable";
 import { defaultSettings, settingsSchema, unavailabilitySchema, teacherUnavailable, dayCourseSlots, type SchoolSettings, type Unavailability } from "@/lib/settings";
+import { appearanceSchema, appearanceVariables, defaultAppearance, type Appearance } from "@/lib/appearance";
 
 type SchoolState = {
   classes: SchoolClass[]; teachers: Teacher[]; rooms: Room[];
@@ -30,6 +31,8 @@ type SchoolState = {
   establishment: Establishment;
   saveEstablishment: (value: Omit<Establishment, "email">) => void;
   saveError: boolean;
+  appearance: Appearance;
+  saveAppearance: (value: Appearance) => void;
 };
 const SchoolContext = createContext<SchoolState | null>(null);
 export type Establishment = { name: string; type: string; city: string; email: string };
@@ -40,6 +43,7 @@ export function SchoolProvider({ children, userId, email }: { children: ReactNod
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [settings, setSettings] = useState<SchoolSettings>(defaultSettings);
+  const [appearance, setAppearance] = useState<Appearance>(defaultAppearance);
   const [subjects, setSubjects] = useState<Subject[]>(initialSubjects);
   const [constraints, setConstraints] = useState<Unavailability[]>([]);
   const [schedules, setSchedules] = useState<Record<string, Schedule>>({});
@@ -53,6 +57,8 @@ export function SchoolProvider({ children, userId, email }: { children: ReactNod
       if (row) {
         setEstablishment({ name: row.name, type: row.type, city: row.city, email });
         const saved = row.data as { [key: string]: unknown; classes?: unknown; teachers?: unknown; rooms?: unknown; subjects?: unknown; settings?: unknown; constraints?: unknown; schedules?: unknown } | null;
+        const savedAppearance = appearanceSchema.safeParse(saved?.["appearance"] ?? {});
+        if (savedAppearance.success) setAppearance(savedAppearance.data);
         try {
           if (saved?.classes) setClasses(classSchema.array().parse(saved.classes));
           if (saved?.teachers) setTeachers(teacherSchema.array().parse(saved.teachers));
@@ -69,11 +75,19 @@ export function SchoolProvider({ children, userId, email }: { children: ReactNod
   }, [userId, email]);
   useEffect(() => {
     if (!loaded) return;
-    const snapshot = JSON.stringify({ establishment, classes, teachers, rooms, subjects, settings, constraints, schedules });
+    const root = document.documentElement;
+    const variables = appearanceVariables(appearance);
+    const previous = Object.keys(variables).map((key) => [key, root.style.getPropertyValue(key)] as const);
+    Object.entries(variables).forEach(([key, value]) => root.style.setProperty(key, value));
+    return () => previous.forEach(([key, value]) => { if (value) root.style.setProperty(key, value); else root.style.removeProperty(key); });
+  }, [appearance, loaded]);
+  useEffect(() => {
+    if (!loaded) return;
+    const snapshot = JSON.stringify({ establishment, classes, teachers, rooms, subjects, settings, constraints, schedules, appearance });
     if (!previousSave.current) { previousSave.current = snapshot; return; }
     if (previousSave.current === snapshot) return;
     const timer = setTimeout(() => {
-      const data = JSON.parse(JSON.stringify({ classes, teachers, rooms, subjects, settings, constraints, schedules }));
+      const data = JSON.parse(JSON.stringify({ classes, teachers, rooms, subjects, settings, constraints, schedules, appearance }));
       supabase.from("profiles").upsert({ id: userId, name: establishment.name, type: establishment.type, city: establishment.city, data, updated_at: new Date().toISOString() }).then(({ error }) => {
         setSaveError(!!error);
         if (error) react("error", "La sauvegarde a échoué. Vos modifications ne sont pas encore enregistrées.");
@@ -81,9 +95,9 @@ export function SchoolProvider({ children, userId, email }: { children: ReactNod
       });
     }, 600);
     return () => clearTimeout(timer);
-  }, [loaded, userId, establishment, classes, teachers, rooms, subjects, settings, constraints, schedules, react]);
+  }, [loaded, userId, establishment, classes, teachers, rooms, subjects, settings, constraints, schedules, appearance, react]);
   if (!loaded) return <div className="grid min-h-screen place-items-center text-muted-foreground">Chargement de votre établissement…</div>;
-  return <SchoolContext.Provider value={{ establishment, saveError, saveEstablishment: (value) => setEstablishment((previous) => ({ ...previous, ...value })), classes, teachers, rooms, schedules, settings, constraints, subjects,
+  return <SchoolContext.Provider value={{ appearance, saveAppearance: (value) => setAppearance(appearanceSchema.parse(value)), establishment, saveError, saveEstablishment: (value) => setEstablishment((previous) => ({ ...previous, ...value })), classes, teachers, rooms, schedules, settings, constraints, subjects,
     subjectById: (id) => findSubject(subjects, id),
     addSubject: (name) => {
       const subject = createSubject(subjects, name, `custom-${crypto.randomUUID()}`);

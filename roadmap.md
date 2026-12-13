@@ -1,4 +1,7 @@
 # Roadmap
+- [ ] Ajouter les palettes, couleurs personnalisées et poses d’Opti dans Paramètres
+- [ ] Sauvegarder l’apparence par établissement et vérifier son application et sa restauration
+- [ ] Importer un logo privé de l’établissement et personnaliser les couleurs des matières
 - [x] Rendre les images d’Opti indiscernables avec une interpolation neuronale
 - [x] Corriger les à-coups des poses et des boucles d’Opti à partir des animations originales
 - [x] Augmenter encore la cadence des 24 animations d’Opti et vérifier leur affichage

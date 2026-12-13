@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Clock3, BookOpen, CalendarOff, Plus, Save, Trash2, Check, AlertTriangle } from "lucide-react";
 import { AppShell, PageHeader } from "@/components/AppShell";
+import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { useSchool } from "@/components/SchoolProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +17,9 @@ import { settingsSchema, unavailabilitySchema, dayCourseSlots, defaultDayHours, 
 export const Route = createFileRoute("/_authenticated/parametres")({
   head: () => ({ meta: [
     { title: "Paramètres de l’établissement — OptiHora" },
-    { name: "description", content: "Configurez la durée des cours, les matières et les indisponibilités des enseignants." },
+    { name: "description", content: "Personnalisez les couleurs d’OptiHora, la durée des cours, les matières et les indisponibilités des enseignants." },
     { property: "og:title", content: "Paramètres de l’établissement — OptiHora" },
-    { property: "og:description", content: "Réglez les horaires et contraintes de vos emplois du temps scolaires." },
+    { property: "og:description", content: "Personnalisez votre interface et réglez les horaires et contraintes de vos emplois du temps scolaires." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }), component: SettingsPage,
 });
@@ -53,6 +54,7 @@ function SettingsPage() {
   })));
   return <AppShell>
     <PageHeader title="Paramètres" subtitle="Organisation de l’établissement" />
+    <AppearanceSettings />
     <form onSubmit={(event) => {
       event.preventDefault(); setError(""); setSaved(false);
       const result = settingsSchema.safeParse({ duration, includedSubjects: included, allowSimultaneousLessons, coursesPerDay, dayHours });
