@@ -23,6 +23,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string
           data?: Json | null
